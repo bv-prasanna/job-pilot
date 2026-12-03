@@ -12,3 +12,9 @@ test('Engineering Manager includes closely related software leadership roles',()
  assert.equal(titleRelevance('Engineering Manager','Civil Engineering Manager'),-1);
  assert.equal(titleRelevance('Engineering Manager','Mechanical Engineering Manager'),-1);
 });
+
+test('title relevance is a normalized percentage score',()=>{
+ assert.equal(titleRelevance('Engineering Manager','Engineering Manager'),1);
+ assert.ok(titleRelevance('Engineering Manager','Head of Engineering')>0);
+ assert.ok(titleRelevance('Engineering Manager','Head of Engineering')<=1);
+});
