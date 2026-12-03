@@ -1,6 +1,6 @@
-// Occupation relevance has priority over resume keyword overlap.
-// No arbitrary "engineer" matches across unrelated disciplines.
-const noise=new Set(['job','jobs','role','position','senior','junior','lead','the','and','or','for','with','in','at','remote','bengaluru','bangalore','india']);
+// Title relevance is a normalized 0–1 score so the UI can display a real percentage.
+// Occupation mismatch is a hard exclusion; related leadership titles receive partial credit.
+const noise=new Set(['job','jobs','role','position','senior','junior','the','and','or','for','with','in','at','remote','bengaluru','bangalore','india']);
 const groups=[
  ['civil','structural','construction','site engineer','highway','geotechnical'],
  ['software','backend','frontend','fullstack','full-stack','java','spring','developer','programmer','devops','platform','sre','cloud','data engineer'],
@@ -19,10 +19,10 @@ export function titleRelevance(query,title){
  if(softwareManagement&&[0,2,3,4].includes(tdomain))return -1;
  const terms=q.split(' ').filter(v=>v.length>2&&!noise.has(v));
  const hits=terms.filter(term=>t.split(' ').includes(term)).length;
- if(t.includes(q))return 200+hits*30;
- if(terms.length&&hits===terms.length)return 150+hits*25;
- if(terms.length>1&&hits>=Math.ceil(terms.length*0.6))return 80+hits*20;
- if(terms.length===1&&hits===1)return 80;
- if(softwareManagement&&/(?:head|director|manager|lead).{0,25}(?:engineering|software|backend|platform)|(?:engineering|software|backend|platform).{0,25}(?:head|director|manager|lead)/.test(t))return 75;
+ if(t.includes(q))return 1;
+ if(terms.length&&hits===terms.length)return 0.9;
+ if(terms.length>1&&hits>=Math.ceil(terms.length*0.6))return 0.75;
+ if(terms.length===1&&hits===1)return 0.7;
+ if(softwareManagement&&/(?:head|director|manager|lead).{0,25}(?:engineering|software|backend|platform)|(?:engineering|software|backend|platform).{0,25}(?:head|director|manager|lead)/.test(t))return 0.65;
  return 0;
 }
