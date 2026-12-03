@@ -24,6 +24,8 @@ export async function onRequestGet({request}){
  const himalayas='https://himalayas.app/jobs/api/search?q='+encodeURIComponent(search)+'&country=IN&sort=recent&page=1';
  const params=new URL(request.url).searchParams;
  const jobicy='https://jobicy.com/api/jobs?count=100&tag='+encodeURIComponent(search.slice(0,50));
+ const arbeitnow='https://www.arbeitnow.com/api/job-board-api?page=1';
+ const remoteok='https://remoteok.com/api';
  const boardSpecs=(params.get('boards')||'').split(',').map(v=>v.trim()).filter(Boolean).slice(0,12);
  const publicBoards=boardSpecs.flatMap(value=>{
   const match=/^(greenhouse|lever|ashby):([a-zA-Z0-9_-]{2,80})$/.exec(value);
@@ -34,7 +36,7 @@ export async function onRequestGet({request}){
  });
  const automaticBoards=DEFAULT_BOARDS.map(([provider,board])=>({provider,board,url:provider==='greenhouse'?'https://boards-api.greenhouse.io/v1/boards/'+board+'/jobs?content=true':provider==='lever'?'https://api.lever.co/v0/postings/'+board+'?mode=json':'https://api.ashbyhq.com/posting-api/job-board/'+board}));
  const boards=[...new Map([...automaticBoards,...publicBoards].map(b=>[b.provider+':'+b.board,b])).values()];
- const outcomes=await Promise.allSettled([load(remotive),load(himalayas),load(jobicy),...boards.map(b=>load(b.url))]);
+ const outcomes=await Promise.allSettled([load(remotive),load(himalayas),load(jobicy),load(arbeitnow),load(remoteok),...boards.map(b=>load(b.url))]);
  const jobs=[],sources=[],errors=[];
  if(outcomes[0].status==='fulfilled'){
   sources.push('Remotive');
@@ -62,8 +64,26 @@ export async function onRequestGet({request}){
    jobs.push({id:'jobicy-'+String(j.id||url),title:scrub(j.jobTitle||j.title),company:scrub(j.companyName),location:scrub(j.jobGeo||j.location||'Remote'),description:scrub(j.jobDescription||j.description).slice(0,16000),url,salary:scrub(j.annualSalaryMin||''),posted:j.pubDate||'',source:'Jobicy'});
   }
  }else errors.push('Jobicy unavailable');
+ if(outcomes[3].status==='fulfilled'){
+  const rows=Array.isArray(outcomes[3].value.data)?outcomes[3].value.data:[];
+  sources.push('Arbeitnow');
+  for(const j of rows.slice(0,100)){
+   const url=String(j.url||'');
+   if(!url.startsWith('https://www.arbeitnow.com/'))continue;
+   jobs.push({id:'arbeitnow-'+String(j.slug||url),title:scrub(j.title),company:scrub(j.company_name),location:scrub(j.location|| (j.remote?'Remote':'')),description:scrub(j.description).slice(0,16000),url,salary:'',posted:j.created_at||'',source:'Arbeitnow'});
+  }
+ }else errors.push('Arbeitnow unavailable');
+ if(outcomes[4].status==='fulfilled'){
+  const rows=Array.isArray(outcomes[4].value)?outcomes[4].value:[];
+  sources.push('Remote OK');
+  for(const j of rows.filter(v=>v&&typeof v==='object'&&v.position).slice(0,150)){
+   const url=String(j.url|| (j.id?'https://remoteok.com/remote-jobs/'+j.id:''));
+   if(!url.startsWith('https://remoteok.com/'))continue;
+   jobs.push({id:'remoteok-'+String(j.id||url),title:scrub(j.position),company:scrub(j.company),location:scrub(j.location||'Remote'),description:scrub(j.description).slice(0,16000),url,salary:scrub(j.salary||''),posted:j.date||'',source:'Remote OK'});
+  }
+ }else errors.push('Remote OK unavailable');
  for(let i=0;i<boards.length;i++){
-  const b=boards[i],outcome=outcomes[i+3];
+  const b=boards[i],outcome=outcomes[i+5];
   if(outcome.status!=='fulfilled'){errors.push(b.provider+' '+b.board+' unavailable');continue;}
   const data=outcome.value;
   const rows=b.provider==='lever'?data:data.jobs;
@@ -78,7 +98,8 @@ export async function onRequestGet({request}){
   }
  }
  if(!sources.length)return reply(502,{error:'All job sources unavailable. Please try again later.'});
- const deduped=[...new Map(jobs.filter(j=>j.title&&j.url).map(j=>[j.source+'|'+j.url,j])).values()];
+ const canonicalUrl=value=>{try{const u=new URL(value);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_|^ref$|^source$/i.test(key))u.searchParams.delete(key);return u.toString().replace(/\\/$/,'')}catch{return value}};
+ const deduped=[...new Map(jobs.filter(j=>j.title&&j.url).map(j=>[canonicalUrl(j.url),j])).values()];
  const relevant=deduped.filter(j=>titleRelevance(search,j.title)>0).map(j=>({...j,eligibility:indiaEligibility(j.location,j.description,j.title)}));
  const excludedCount=relevant.filter(j=>j.eligibility.status==='excluded').length;
  const candidates=relevant.filter(j=>j.eligibility.status!=='excluded').sort((a,b)=>{
