@@ -88,7 +88,7 @@ test('senior application reads professionally, addresses recipient, and includes
 
 test('senior email includes measurable leadership outcomes and a real signature line layout',()=>{
  const d=quickApplyDraft({email:'hr@example.com',role:'Senior Engineering Manager'});
- assert.match(d.subject,/Engineering & Platform Leadership/);
+ assert.equal(d.subject,'Application: Senior Engineering Manager – Prasanna Kumar BV (Resume Attached)');
  assert.match(d.body,/32-member/);
  assert.match(d.body,/99\.99% availability/);
  assert.match(d.body,/50TB\+ per day/);
