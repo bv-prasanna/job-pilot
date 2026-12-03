@@ -19,7 +19,7 @@ test('job-search merges both feeds and keeps source labels',async()=>{
   assert.equal(data.jobs.length,2);
   assert.ok(data.sources.includes('Remotive'));
   assert.ok(data.sources.includes('Himalayas'));
-  assert.ok(data.sources.includes('Jobicy'));
+  assert.ok(data.sources.includes('Jobicy'));\n  assert.ok(data.sources.includes('Arbeitnow'));\n  assert.ok(data.sources.includes('Remote OK'));
   assert.equal(data.counts.Remotive,1);
   assert.equal(data.jobs[1].source,'Himalayas');
   assert.equal(data.jobs[1].location,'India');
@@ -113,5 +113,25 @@ test('automatic employer discovery checks verified India boards and filters Hima
   assert.ok(seen.some(u=>u.includes('/postings/acceldata?mode=json')));
   assert.ok(seen.some(u=>u.includes('/job-board/surveymonkey')));
   assert.ok(seen.some(u=>u.includes('himalayas.app/jobs/api/search')&&u.includes('country=IN')));
+ }finally{globalThis.fetch=original;}
+});
+
+test('adds Arbeitnow and Remote OK postings and deduplicates cross-source URLs',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  const u=String(url);
+  let body={jobs:[]};
+  if(u.includes('arbeitnow.com/api'))body={data:[{slug:'global-manager',title:'Engineering Manager',company_name:'Work Co',location:'Worldwide',remote:true,url:'https://www.arbeitnow.com/jobs/global-manager',description:'Engineering leadership',created_at:'2026-12-02'}]};
+  if(u.includes('remoteok.com/api'))body=[{position:'Engineering Manager',company:'Work Co',location:'Worldwide',id:'987',url:'https://remoteok.com/remote-jobs/987',description:'Engineering leadership'}];
+  if(u.includes('remotive.com'))body={jobs:[{id:88,title:'Engineering Manager',company_name:'Work Co',candidate_required_location:'Worldwide',url:'https://remotive.com/remote-jobs/software-dev/manager'}]};
+  return {ok:true,text:async()=>JSON.stringify(body)};
+ };
+ try{
+  const response=await onRequestGet({request:new Request('https://example.com/api/job-search?search=Engineering%20Manager')});
+  const result=await response.json();
+  assert.equal(response.status,200);
+  assert.equal(result.jobs.length,3);
+  assert.ok(result.sources.includes('Arbeitnow'));
+  assert.ok(result.sources.includes('Remote OK'));
  }finally{globalThis.fetch=original;}
 });
