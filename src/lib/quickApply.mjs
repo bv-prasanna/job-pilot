@@ -46,7 +46,7 @@ export function quickApplyDraft({email,role,company='',jd='',resumeText='',sende
   +'\n\nRegards,\n'+(clean(sender,100)||'Prasanna Kumar BV')
   +'\n+91 9844274556 | bv.prasannakumar@gmail.com'
   +'\nwww.bvprasanna.com | www.linkedin.com/in/prasannakumarbv';
- return {to:recipients.join(', '),recipients,subject:'Application: '+title+target+' | Engineering & Platform Leadership',body,match:fit};
+ return {to:recipients.join(', '),recipients,subject:'Application: '+title+' – Prasanna Kumar BV (Resume Attached)',body,match:fit};
 }
 const base64=bytes=>{let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out);};
 const wrap=s=>s.match(/.{1,76}/g)?.join('\r\n')||'';
