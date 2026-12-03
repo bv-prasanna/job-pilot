@@ -21,25 +21,32 @@ export function quickApplyDraft({email,role,company='',jd='',resumeText='',sende
  const skills=evidence(description||title,resume);
  const recruiter=clean(recipientName,80).replace(/[\r\n<>]/g,'').trim();
  const greeting=recruiter?'Hi '+recruiter+',':'Hello,';
- const senior=/manager|lead|director|head|architect/i.test(title);
- const intro=senior
-  ?'With a background spanning software engineering, technical leadership, and the delivery of complex platforms, I am keen to contribute to a team that values engineering quality, clear execution, and collaboration.'
-  :'I bring a strong interest in solving meaningful engineering problems, delivering reliable software, and collaborating across teams.';
+ const senior=/manager|lead|director|head|architect|vp|vice president/i.test(title);
+ const opening=senior
+  ?'I’m reaching out to apply for the '+title+' position'+target+'. I bring 20+ years of software engineering and technology leadership experience, combining hands-on architectural depth with the ability to build, mentor and lead high-performing engineering teams.'
+  :'I’m reaching out to apply for the '+title+' position'+target+'. I bring 20+ years of software engineering experience across platform engineering, cloud-native systems and cross-functional delivery.';
+ const highlights=[
+  'Led a 32-member, cross-functional engineering organisation across a $2M+ programme portfolio, achieving 100% on-time delivery.',
+  'Scaled Jio’s IoT platform from 1M to 100M+ connected devices while sustaining 99.99% availability, and led data platforms processing 50TB+ per day.',
+  'Led delivery of 25+ microservices for a short-video platform serving 10M+ users, while reducing AWS infrastructure costs by 30%.',
+  'Led AI/ML and e-commerce engineering teams, delivering models with sub-300ms latency and improving model accuracy by 25%.'
+ ];
  const technical=skills.length
-  ?'After reviewing the requirements, I see particularly relevant alignment with '+skills.slice(0,4).join(', ')+'. These capabilities are reflected in my resume, and I would welcome the opportunity to discuss the specific projects and outcomes behind them.'
+  ?'The role’s focus on '+skills.slice(0,4).join(', ')+' aligns with areas I have led and delivered in production. I would be glad to walk you through the relevant architecture, engineering decisions and business outcomes.'
   :description&&resume
-  ?'Having reviewed the position, I believe my broader engineering and delivery background merits a conversation about the team’s priorities. My resume provides details of the work I have undertaken.'
-  :resume
-  ?'My resume outlines the technologies, responsibilities, and project experience I would bring to the position. I would be pleased to discuss the most relevant examples with you.'
-  :'I would appreciate the opportunity to discuss how my background aligns with your requirements.';
- const body=greeting+'\n\nI hope this message finds you well.\n\n'
-  +'I am writing to express my interest in the '+title+' position'+target+'. '+intro
-  +'\n\n'+technical
-  +'\n\nPlease find my resume attached for your reference. I would welcome the opportunity to discuss how my experience can contribute to your organisation’s goals.'
-  +'\n\nThank you for considering my application. I look forward to the possibility of connecting further.'
-  +'\n\nWarm regards,\n'+(clean(sender,100)||'Prasanna Kumar BV')
-  +'\n9844274556 | bv.prasannakumar@gmail.com | www.linkedin.com/in/prasannakumarbv';
- return {to:recipients.join(', '),recipients,subject:'Application for '+title+target,body,match:fit};
+  ?'I have reviewed the role requirements and see a strong opportunity to bring my experience in engineering strategy, architecture, people leadership and execution to your team. I would welcome a conversation about the outcomes you need this role to deliver.'
+  :'My experience spans engineering strategy and roadmaps, distributed systems and microservices, cloud and DevOps, AI/ML integration, stakeholder management, and people development. I focus on translating business priorities into clear technical direction, predictable delivery and sustainable engineering practices.';
+ const body=greeting+'\\n\\n'
+  +opening+'\\n\\n'
+  +'A few relevant outcomes from my recent leadership roles:\\n'
+  +highlights.map(item=>'• '+item).join('\\n')
+  +'\\n\\n'+technical
+  +'\\n\\nI’ve attached my resume for your review. If my background aligns with what you’re looking for, I would value the opportunity to discuss how I can help strengthen your engineering organisation, accelerate delivery and build scalable, reliable platforms.'
+  +'\\n\\nThank you for your time and consideration.'
+  +'\\n\\nRegards,\\n'+(clean(sender,100)||'Prasanna Kumar BV')
+  +'\\n+91 9844274556 | bv.prasannakumar@gmail.com'
+  +'\\nwww.bvprasanna.com | www.linkedin.com/in/prasannakumarbv';
+ return {to:recipients.join(', '),recipients,subject:'Application: '+title+target+' | Engineering & Platform Leadership',body,match:fit};
 }
 const base64=bytes=>{let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out);};
 const wrap=s=>s.match(/.{1,76}/g)?.join('\r\n')||'';
