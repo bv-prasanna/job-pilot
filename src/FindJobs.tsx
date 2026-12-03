@@ -46,7 +46,7 @@ export default function FindJobs({resumeText,savedResumes,defaultResumeId,onSave
   const eligibility=indiaEligibility(job.location,job.description,job.title);
   const employer=/^(greenhouse|lever|ashby):/i.test(job.source);
   const indiaOffice=/\b(india|bengaluru|bangalore|pune|hyderabad|chennai|mumbai|delhi)\b/i.test(job.location);
-  return {...job,match,occupation,eligibility,employer,relevance:occupation*100+(match.score??0),priority:(employer?100000:0)+(indiaOffice?30000:0)};
+  return {...job,match,occupation,eligibility,employer,relevance:occupation*100+(match.score??0),priority:(employer?10000:0)+(indiaOffice?3000:0)};
  }).filter(j=>j.occupation>0).sort((a,b)=>(b.priority+b.relevance)-(a.priority+a.relevance)),[jobs,resume,query]);
  const locationTerms=location.toLowerCase().split(/[,/]+/).map(v=>v.trim()).filter(Boolean);
  const eligible=ranked.filter(j=>j.eligibility.status==='eligible');
