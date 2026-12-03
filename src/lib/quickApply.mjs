@@ -36,16 +36,16 @@ export function quickApplyDraft({email,role,company='',jd='',resumeText='',sende
   :description&&resume
   ?'I have reviewed the role requirements and see a strong opportunity to bring my experience in engineering strategy, architecture, people leadership and execution to your team. I would welcome a conversation about the outcomes you need this role to deliver.'
   :'My experience spans engineering strategy and roadmaps, distributed systems and microservices, cloud and DevOps, AI/ML integration, stakeholder management, and people development. I focus on translating business priorities into clear technical direction, predictable delivery and sustainable engineering practices.';
- const body=greeting+'\\n\\n'
-  +opening+'\\n\\n'
-  +'A few relevant outcomes from my recent leadership roles:\\n'
-  +highlights.map(item=>'• '+item).join('\\n')
-  +'\\n\\n'+technical
-  +'\\n\\nI’ve attached my resume for your review. If my background aligns with what you’re looking for, I would value the opportunity to discuss how I can help strengthen your engineering organisation, accelerate delivery and build scalable, reliable platforms.'
-  +'\\n\\nThank you for your time and consideration.'
-  +'\\n\\nRegards,\\n'+(clean(sender,100)||'Prasanna Kumar BV')
-  +'\\n+91 9844274556 | bv.prasannakumar@gmail.com'
-  +'\\nwww.bvprasanna.com | www.linkedin.com/in/prasannakumarbv';
+ const body=greeting+'\n\n'
+  +opening+'\n\n'
+  +'A few relevant outcomes from my recent leadership roles:\n'
+  +highlights.map(item=>'• '+item).join('\n')
+  +'\n\n'+technical
+  +'\n\nI’ve attached my resume for your review. If my background aligns with what you’re looking for, I would value the opportunity to discuss how I can help strengthen your engineering organisation, accelerate delivery and build scalable, reliable platforms.'
+  +'\n\nThank you for your time and consideration.'
+  +'\n\nRegards,\n'+(clean(sender,100)||'Prasanna Kumar BV')
+  +'\n+91 9844274556 | bv.prasannakumar@gmail.com'
+  +'\nwww.bvprasanna.com | www.linkedin.com/in/prasannakumarbv';
  return {to:recipients.join(', '),recipients,subject:'Application: '+title+target+' | Engineering & Platform Leadership',body,match:fit};
 }
 const base64=bytes=>{let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out);};
