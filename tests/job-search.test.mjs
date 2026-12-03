@@ -19,7 +19,9 @@ test('job-search merges both feeds and keeps source labels',async()=>{
   assert.equal(data.jobs.length,2);
   assert.ok(data.sources.includes('Remotive'));
   assert.ok(data.sources.includes('Himalayas'));
-  assert.ok(data.sources.includes('Jobicy'));\n  assert.ok(data.sources.includes('Arbeitnow'));\n  assert.ok(data.sources.includes('Remote OK'));
+  assert.ok(data.sources.includes('Jobicy'));
+  assert.ok(data.sources.includes('Arbeitnow'));
+  assert.ok(data.sources.includes('Remote OK'));
   assert.equal(data.counts.Remotive,1);
   assert.equal(data.jobs[1].source,'Himalayas');
   assert.equal(data.jobs[1].location,'India');
