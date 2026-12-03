@@ -98,7 +98,7 @@ export async function onRequestGet({request}){
   }
  }
  if(!sources.length)return reply(502,{error:'All job sources unavailable. Please try again later.'});
- const canonicalUrl=value=>{try{const u=new URL(value);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_|^ref$|^source$/i.test(key))u.searchParams.delete(key);return u.toString().replace(/\\/$/,'')}catch{return value}};
+ const canonicalUrl=value=>{try{const u=new URL(value);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_|^ref$|^source$/i.test(key))u.searchParams.delete(key);return u.toString().replace(/\/$/,'')}catch{return value}};
  const deduped=[...new Map(jobs.filter(j=>j.title&&j.url).map(j=>[canonicalUrl(j.url),j])).values()];
  const relevant=deduped.filter(j=>titleRelevance(search,j.title)>0).map(j=>({...j,eligibility:indiaEligibility(j.location,j.description,j.title)}));
  const excludedCount=relevant.filter(j=>j.eligibility.status==='excluded').length;
