@@ -80,7 +80,9 @@ test('senior application reads professionally, addresses recipient, and includes
  assert.match(d.body,/Spring Boot/);
  assert.match(d.body,/9844274556/);
  assert.match(d.body,/bv.prasannakumar@gmail.com/);
- assert.match(d.body,/www.linkedin.com\/in\/prasannakumarbv/);\n assert.match(d.body,/www.bvprasanna.com/);\n assert.match(d.body,/100M\\+ connected devices/);
+ assert.match(d.body,/www.linkedin.com\/in\/prasannakumarbv/);
+ assert.match(d.body,/www.bvprasanna.com/);
+ assert.ok(d.body.includes('100M+ connected devices'));
 });
 
 
@@ -91,5 +93,5 @@ test('senior email includes measurable leadership outcomes and a real signature 
  assert.match(d.body,/99\.99% availability/);
  assert.match(d.body,/50TB\+ per day/);
  assert.match(d.body,/www\.bvprasanna\.com/);
- assert.doesNotMatch(d.body,/\\\\n/);
+ assert.ok(!d.body.includes('\\n'));
 });
