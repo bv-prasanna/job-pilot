@@ -7,7 +7,7 @@ import {indiaEligibility} from './lib/indiaEligibility.mjs';
 type Job={id:string;title:string;company:string;location:string;description:string;url:string;salary:string;posted:string;source:string};
 const plain=(s:string)=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const searchUrl='/api/job-search';
-const postedDate=(value:string)=>{if(!value)return 'Date not provided';const raw=String(value).trim();let timestamp=NaN;if(/^\\d{10,13}$/.test(raw)){const n=Number(raw);timestamp=n<100000000000?n*1000:n;}else timestamp=Date.parse(raw);if(!Number.isFinite(timestamp))return 'Date not provided';return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(timestamp));};
+const postedDate=(value:string)=>{if(!value)return 'Date not provided';const raw=String(value).trim();let timestamp=NaN;if(raw.length>=10&&raw.length<=13&&Number.isFinite(Number(raw))){const n=Number(raw);timestamp=n<100000000000?n*1000:n;}else timestamp=Date.parse(raw);if(!Number.isFinite(timestamp))return 'Date not provided';return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(timestamp));};
 type SavedResume={id:string;name:string;text:string;updatedAt:string};
 type Feedback='saved'|'applied'|'not-interested'|'hidden';
 const FEEDBACK_KEY='jobpilot.job-feedback.v1';
