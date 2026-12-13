@@ -7,6 +7,7 @@ import {indiaEligibility} from './lib/indiaEligibility.mjs';
 type Job={id:string;title:string;company:string;location:string;description:string;url:string;salary:string;posted:string;source:string};
 const plain=(s:string)=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const searchUrl='/api/job-search';
+const postedDate=(value:string)=>{if(!value)return 'Date not provided';const raw=String(value).trim();let timestamp=NaN;if(/^\\d{10,13}$/.test(raw)){const n=Number(raw);timestamp=n<100000000000?n*1000:n;}else timestamp=Date.parse(raw);if(!Number.isFinite(timestamp))return 'Date not provided';return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(timestamp));};
 type SavedResume={id:string;name:string;text:string;updatedAt:string};
 type Feedback='saved'|'applied'|'not-interested'|'hidden';
 const FEEDBACK_KEY='jobpilot.job-feedback.v1';
@@ -133,7 +134,12 @@ export default function FindJobs({resumeText,savedResumes,defaultResumeId,onSave
      <div className="hint" style={{margin:0,fontSize:11}}>Search title relevance</div>
     </div>
    </div>
-   <p className="hint">{j.eligibility.status==='eligible'?'India/worldwide eligibility indicated':'Location eligibility unverified'}{j.posted?' · Posted '+(Number(j.posted)?new Date(Number(j.posted)).toISOString().slice(0,10):j.posted.slice(0,10)):''}</p>
+   <p className="hint">{j.eligibility.status==='eligible'?'India/worldwide eligibility indicated':'Location eligibility unverified'} · Posted {postedDate(j.posted)}</p>
+   {j.match.score!==null&&<div className="hint" style={{margin:'8px 0 12px'}}>
+    <p style={{margin:'0 0 5px'}}><strong>Strongest matching skill:</strong> {j.match.bestMatch||'No clear skill overlap detected'}</p>
+    <p style={{margin:'0 0 5px'}}><strong>Matching skills:</strong> {j.match.matched.length?j.match.matched.slice(0,10).join(' · '):'No detected overlap'}{j.match.matched.length>10?' · +'+(j.match.matched.length-10)+' more':''}</p>
+    {j.match.score<100&&<p style={{margin:0}}><strong>Skills/keywords not found in your resume:</strong> {j.match.missing.length?j.match.missing.slice(0,10).join(' · '):'No additional gaps detected'}{j.match.missing.length>10?' · +'+(j.match.missing.length-10)+' more':''}. These are terms in the posting that were not detected in the selected resume.</p>}
+   </div>}
    <p>{j.description.slice(0,350)}{j.description.length>350?'…':''}</p>
    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
     <a className="btn primary" href={j.url} target="_blank" rel="noopener noreferrer">Open job &amp; apply ↗</a>
