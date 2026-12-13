@@ -3,7 +3,7 @@ export const STATES = Object.freeze(['Saved', 'Applied', 'Contacted', 'Interview
 export const OUTREACH = Object.freeze(['Draft', 'Sent', 'Replied', 'Follow up', 'Closed']);
 const STOP = new Set('a an the and or for with of in to by on at from is are be as our your their you we i this that aable ability strong excellent good experience experienced years year job role team teams engineer engineering manager management software work working knowledge skills skill building build drive driving plus must required preferred including having using use who will can candidate candidates responsibilities qualification qualifications position hands high large scale within across end end-to-end'.split(/\s+/));
 export const tokenize = text => [...new Set(String(text || '').toLowerCase().replace(/[^a-z0-9+#.\s-]/g, ' ').split(/[\s,/;:()\[\]{}]+/).map(x => x.trim()).filter(x => x.length > 2 && !STOP.has(x)))];
-const SIGNALS = ['java','spring','spring boot','microservices','kubernetes','docker','aws','azure','gcp','react','typescript','javascript','python','postgresql','mysql','sql','redis','kafka','leadership','architecture','system design','cloud','agile','scrum','devops','ci/cd','ai','machine learning','mentoring','stakeholder','delivery','scalability','security','testing','distributed systems'];
+const SIGNALS = ['java','spring boot','spring','microservices','kubernetes','docker','aws','azure','gcp','react','typescript','javascript','python','postgresql','mysql','mongodb','sql','redis','kafka','rabbitmq','elasticsearch','terraform','ansible','jenkins','github actions','rest api','graphql','leadership','technical leadership','engineering management','people management','program management','product management','architecture','system design','cloud','agile','scrum','devops','ci/cd','sre','observability','ai','generative ai','genai','agentic ai','llm','machine learning','data engineering','iot','mentoring','stakeholder management','delivery management','scalability','security','testing','distributed systems'];
 const contains = (text, token) => new RegExp('(^|[^a-z0-9])' + token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+') + '($|[^a-z0-9])','i').test(text);
 export function matchResume(resume, description, title = '') {
   const r = String(resume || '').toLowerCase(); const jd = `${title} ${description || ''}`.toLowerCase();
@@ -12,7 +12,9 @@ export function matchResume(resume, description, title = '') {
   const fallback = tokenize(jd).filter(k => k.length > 3).slice(0, 24);
   const terms = keywords.length >= 3 ? keywords : [...new Set([...keywords,...fallback])].slice(0,24);
   const matched = terms.filter(k => contains(r,k)); const missing = terms.filter(k => !contains(r,k));
-  return {score: terms.length ? Math.round(100*matched.length/terms.length) : null, matched, missing, analyzed: terms.length};
+  const occurrences=(text,term)=>text.split(term).length-1;
+  const bestMatch=matched.slice().sort((a,b)=>(occurrences(jd,b)*2+occurrences(r,b))-(occurrences(jd,a)*2+occurrences(r,a)))[0]||null;
+  return {score: terms.length ? Math.round(100*matched.length/terms.length) : null, matched, missing, bestMatch, analyzed: terms.length};
 }
 export const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim()) && String(v).length <= 254;
 export const safeUrl = value => { try {const u=new URL(value); return ['https:','http:'].includes(u.protocol) ? u.toString() : '';} catch {return '';} };
