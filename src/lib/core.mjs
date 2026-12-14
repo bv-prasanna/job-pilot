@@ -6,15 +6,31 @@ export const tokenize = text => [...new Set(String(text || '').toLowerCase().rep
 const SIGNALS = ['java','spring boot','spring','microservices','kubernetes','docker','aws','azure','gcp','react','typescript','javascript','python','postgresql','mysql','mongodb','sql','redis','kafka','rabbitmq','elasticsearch','terraform','ansible','jenkins','github actions','rest api','graphql','leadership','technical leadership','engineering management','people management','program management','product management','architecture','system design','cloud','agile','scrum','devops','ci/cd','sre','observability','ai','generative ai','genai','agentic ai','llm','machine learning','data engineering','iot','mentoring','stakeholder management','delivery management','scalability','security','testing','distributed systems'];
 const contains = (text, token) => new RegExp('(^|[^a-z0-9])' + token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+') + '($|[^a-z0-9])','i').test(text);
 export function matchResume(resume, description, title = '') {
-  const r = String(resume || '').toLowerCase(); const jd = `${title} ${description || ''}`.toLowerCase();
-  if (!r.trim() || !jd.trim()) return { score: null, matched: [], missing: [], analyzed: 0 };
-  const keywords = SIGNALS.filter(s => contains(jd, s));
-  const fallback = tokenize(jd).filter(k => k.length > 3).slice(0, 24);
-  const terms = keywords.length >= 3 ? keywords : [...new Set([...keywords,...fallback])].slice(0,24);
-  const matched = terms.filter(k => contains(r,k)); const missing = terms.filter(k => !contains(r,k));
-  const occurrences=(text,term)=>text.split(term).length-1;
-  const bestMatch=matched.slice().sort((a,b)=>(occurrences(jd,b)*2+occurrences(r,b))-(occurrences(jd,a)*2+occurrences(r,a)))[0]||null;
-  return {score: terms.length ? Math.round(100*matched.length/terms.length) : null, matched, missing, bestMatch, analyzed: terms.length};
+  const r = String(resume || '').toLowerCase();
+  const jd = `${title} ${description || ''}`.toLowerCase();
+  if (!r.trim() || !jd.trim()) return { score: null, matched: [], missing: [], bestMatch: null, analyzed: 0 };
+
+  // Prefer explicit technical and leadership skills over generic job-description words.
+  const detectedSkills = SIGNALS.filter(skill => contains(jd, skill));
+  const fallback = tokenize(jd).filter(word => word.length > 3).slice(0, 24);
+  const terms = detectedSkills.length >= 2
+    ? detectedSkills
+    : [...new Set([...detectedSkills, ...fallback])].slice(0, 24);
+  const matched = terms.filter(skill => contains(r, skill));
+  const missing = terms.filter(skill => !contains(r, skill));
+  const occurrences = (text, term) => (text.match(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi')) || []).length;
+  const bestMatch = matched.slice().sort((a, b) => {
+    const aScore = occurrences(jd, a) * 2 + occurrences(r, a);
+    const bScore = occurrences(jd, b) * 2 + occurrences(r, b);
+    return bScore - aScore || b.length - a.length;
+  })[0] || null;
+  return {
+    score: terms.length ? Math.round((matched.length / terms.length) * 100) : null,
+    matched,
+    missing,
+    bestMatch,
+    analyzed: terms.length
+  };
 }
 export const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim()) && String(v).length <= 254;
 export const safeUrl = value => { try {const u=new URL(value); return ['https:','http:'].includes(u.protocol) ? u.toString() : '';} catch {return '';} };
