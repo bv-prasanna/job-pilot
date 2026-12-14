@@ -126,8 +126,9 @@ export default function FindJobs({resumeText,savedResumes,defaultResumeId,onSave
    <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'stretch',margin:'10px 0'}}>
     <div style={{padding:'10px 14px',borderRadius:10,border:'1px solid var(--border, #dce6eb)',background:'var(--surface, #f7fafc)',minWidth:132}}>
      <div className="hint" style={{margin:0,fontSize:12}}>PROFILE MATCH</div>
-     <strong style={{fontSize:22,lineHeight:1.4}}>{j.match.score===null?'—':j.match.score+'%'}</strong>
-     <div className="hint" style={{margin:0,fontSize:11}}>{j.match.score===null?'Add/select resume text':'Resume keyword overlap'}</div>
+     <strong style={{fontSize:26,lineHeight:1.4}}>{j.match.score===null?'—':j.match.score+'%'}</strong>
+     <div className="hint" style={{margin:0,fontSize:11}}>{j.match.score===null?'Select or upload a readable resume':`${j.match.matched.length} of ${j.match.analyzed} detected skills matched`}</div>
+     {j.match.score!==null&&<div role="progressbar" aria-label="Resume skill match" aria-valuemin={0} aria-valuemax={100} aria-valuenow={j.match.score} style={{height:6,background:'var(--border, #dce6eb)',borderRadius:8,overflow:'hidden',marginTop:8}}><div style={{height:'100%',width:j.match.score+'%',background:'var(--accent, #247a67)',borderRadius:8}}/></div>}
     </div>
     <div style={{padding:'10px 14px',borderRadius:10,border:'1px solid var(--border, #dce6eb)',background:'var(--surface, #f7fafc)',minWidth:132}}>
      <div className="hint" style={{margin:0,fontSize:12}}>ROLE MATCH</div>
@@ -137,9 +138,9 @@ export default function FindJobs({resumeText,savedResumes,defaultResumeId,onSave
    </div>
    <p className="hint">{j.eligibility.status==='eligible'?'India/worldwide eligibility indicated':'Location eligibility unverified'} · Posted {postedDate(j.posted)}</p>
    {j.match.score!==null&&<div className="hint" style={{margin:'8px 0 12px'}}>
-    <p style={{margin:'0 0 5px'}}><strong>Strongest matching skill:</strong> {j.match.bestMatch||'No clear skill overlap detected'}</p>
-    <p style={{margin:'0 0 5px'}}><strong>Matching skills:</strong> {j.match.matched.length?j.match.matched.slice(0,10).join(' · '):'No detected overlap'}{j.match.matched.length>10?' · +'+(j.match.matched.length-10)+' more':''}</p>
-    {j.match.score<100&&<p style={{margin:0}}><strong>Skills/keywords not found in your resume:</strong> {j.match.missing.length?j.match.missing.slice(0,10).join(' · '):'No additional gaps detected'}{j.match.missing.length>10?' · +'+(j.match.missing.length-10)+' more':''}. These are terms in the posting that were not detected in the selected resume.</p>}
+    <p style={{margin:'0 0 5px'}}><strong>Top matching skill:</strong> {j.match.bestMatch||'No clear skill overlap detected'}</p>
+    <p style={{margin:'0 0 5px'}}><strong>Matched skills:</strong> {j.match.matched.length?j.match.matched.slice(0,10).join(' · '):'No detected overlap'}{j.match.matched.length>10?' · +'+(j.match.matched.length-10)+' more':''}</p>
+    {j.match.score<100&&<p style={{margin:0}}><strong>Missing skills / keywords:</strong> {j.match.missing.length?j.match.missing.slice(0,10).join(' · '):'No additional gaps detected'}{j.match.missing.length>10?' · +'+(j.match.missing.length-10)+' more':''}. These are terms in the posting that were not detected in the selected resume.</p>}
    </div>}
    <p>{j.description.slice(0,350)}{j.description.length>350?'…':''}</p>
    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
