@@ -13,7 +13,14 @@ type Feedback='saved'|'applied'|'not-interested'|'hidden';
 const FEEDBACK_KEY='jobpilot.job-feedback.v1';
 function readFeedback():Record<string,Feedback>{try{const v=JSON.parse(localStorage.getItem(FEEDBACK_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
 export default function FindJobs({resumeText,savedResumes,defaultResumeId,onSave,onUploadResume,onManageResumes}:{resumeText:string;savedResumes:SavedResume[];defaultResumeId?:string;onSave:(job:Job,status?:'Saved'|'Applied')=>void;onUploadResume:(version:SavedResume,file:File)=>Promise<void>;onManageResumes:()=>void}){
- const [selectedResume,setSelectedResume]=useState(()=>defaultResumeId||savedResumes.find(v=>v.text===resumeText)?.id||'profile');
+ const [selectedResume,setSelectedResume]=useState(()=>defaultResumeId||savedResumes.find(v=>v.text===resumeText)?.id||savedResumes[0]?.id||'profile');
+ useEffect(()=>{
+  const selectedExists=selectedResume==='profile'?Boolean(resumeText.trim()):savedResumes.some(v=>v.id===selectedResume);
+  if(!selectedExists){
+   const preferred=(defaultResumeId&&savedResumes.some(v=>v.id===defaultResumeId)?defaultResumeId:savedResumes.find(v=>v.text===resumeText)?.id||savedResumes[0]?.id)||'profile';
+   setSelectedResume(preferred);
+  }
+ },[defaultResumeId,savedResumes,resumeText,selectedResume]);
  const [uploading,setUploading]=useState(false),[uploadMessage,setUploadMessage]=useState(''),[showResumeUpload,setShowResumeUpload]=useState(!resumeText.trim()&&!savedResumes.length);
  const selectedVersion=savedResumes.find(v=>v.id===selectedResume);
  const resume=selectedVersion?.text||resumeText||'';
